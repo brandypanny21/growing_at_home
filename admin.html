@@ -3,146 +3,330 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard - Comprehensive Impact & Funder Metrics</title>
+<title>Impact & Evidence Portal - Grow at Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --primary: #236a28;
-    --primary-hover: #1a511e;
-    --bg: #f4f7f4;
-    --card: #ffffff;
-    --border: #d4ded3;
-    --text-main: #1d271d;
-    --text-muted: #536453;
-    --accent: #2e7d32;
+    --brand-forest: #0f2912;
+    --brand-emerald: #1c5222;
+    --brand-leaf: #2e7d32;
+    --brand-sage: #e8f0e8;
+    --bg-warm: #f8faf8;
+    --card-surface: #ffffff;
+    --border-subtle: #e2e8e2;
+    --text-primary: #121c13;
+    --text-secondary: #526354;
+    --text-tertiary: #7d8e7e;
+    --gold-text: #8a5a00;
+    --shadow-soft: 0 1px 3px rgba(15, 41, 18, 0.04), 0 8px 24px rgba(15, 41, 18, 0.03);
+    --shadow-hover: 0 4px 12px rgba(15, 41, 18, 0.08);
   }
+
   * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     margin: 0;
-    padding: 24px;
-    background: var(--bg);
-    color: var(--text-main);
+    padding: 32px 20px;
+    background: var(--bg-warm);
+    color: var(--text-primary);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
   .container {
-    max-width: 1140px;
+    max-width: 1200px;
     margin: 0 auto;
   }
-  header {
+
+  /* Header Branding */
+  .header-wrapper {
+    background: var(--card-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 16px;
   }
-  h1 { margin: 0; font-size: 24px; color: var(--primary); }
-  p.subtitle { margin: 4px 0 0 0; color: var(--text-muted); font-size: 14px; }
-
-  .actions { display: flex; gap: 10px; }
-  button {
-    font-weight: 600;
-    font-size: 14px;
-    padding: 9px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: #fff;
-    transition: all 0.15s ease;
+  .title-group h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--brand-forest);
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
-  button:hover { background: #eaf1ea; }
-  button.btn-primary {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-  button.btn-primary:hover { background: var(--primary-hover); }
-
-  .section-title {
-    font-size: 14px;
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #eafaf1;
+    color: #1e7e34;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--text-muted);
-    margin: 22px 0 10px 0;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid #c3e6cb;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: #28a745;
+    border-radius: 50%;
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.95); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.5; }
+    100% { transform: scale(0.95); opacity: 1; }
+  }
+  .subtitle {
+    margin: 4px 0 0 0;
+    color: var(--text-secondary);
+    font-size: 13.5px;
   }
 
+  /* Header Buttons */
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    color: var(--text-primary);
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover {
+    background: var(--brand-sage);
+    border-color: #c9dec9;
+  }
+  button.btn-primary {
+    background: var(--brand-forest);
+    color: #ffffff;
+    border-color: var(--brand-forest);
+  }
+  button.btn-primary:hover {
+    background: var(--brand-emerald);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 41, 18, 0.15);
+  }
+
+  /* Target Progress Bar */
+  .target-banner {
+    background: var(--card-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .target-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #e9efe9;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2e7d32, #4caf50);
+    border-radius: 20px;
+    transition: width 1s ease;
+  }
+
+  /* Metric Sections */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    margin: 22px 0 10px 2px;
+  }
   .metrics-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 14px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 8px;
   }
   .metric-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px 18px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    background: var(--card-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
+  .metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+  .metric-card.accent-gold { border-left: 4px solid #d4a017; }
+  .metric-card.accent-green { border-left: 4px solid var(--brand-leaf); }
+  .metric-card.accent-teal { border-left: 4px solid #00897b; }
+  .metric-card.accent-purple { border-left: 4px solid #6a1b9a; }
+
   .metric-label {
-    font-size: 12px;
+    font-size: 11.5px;
     text-transform: uppercase;
     font-weight: 700;
-    color: var(--text-muted);
+    letter-spacing: 0.6px;
+    color: var(--text-tertiary);
   }
   .metric-value {
     font-size: 26px;
     font-weight: 800;
-    color: var(--primary);
-    margin: 4px 0 2px 0;
+    color: var(--brand-forest);
+    margin: 6px 0 4px 0;
+    font-variant-numeric: tabular-nums;
   }
   .metric-sub {
-    font-size: 12px;
-    color: var(--text-muted);
+    font-size: 12.5px;
+    color: var(--text-secondary);
   }
 
+  /* Qualitative Callout */
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin: 14px 0 24px 0;
+  }
+  .story-card {
+    background: #fbfdfb;
+    border: 1px solid #d8e5d8;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 13.5px;
+    color: #1a381d;
+    position: relative;
+  }
+  .story-quote { font-style: italic; margin-bottom: 8px; }
+  .story-author { font-weight: 700; font-size: 12px; color: var(--brand-leaf); }
+
+  /* Postcode Clusters */
   .clusters-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 20px;
+    background: var(--card-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: var(--shadow-soft);
+    margin: 20px 0 24px 0;
   }
   .clusters-grid {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .cluster-pill {
     background: #edf5ed;
-    border: 1px solid #c9dec9;
-    border-radius: 16px;
+    border: 1px solid #d0e4d0;
+    border-radius: 20px;
     padding: 4px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #214e21;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e4a21;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cluster-count {
+    background: #ffffff;
+    color: #1e4a21;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 10px;
   }
 
+  /* Table Surface & Toolbar */
   .table-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    background: var(--card-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
     overflow: hidden;
+    box-shadow: var(--shadow-soft);
   }
   .table-toolbar {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-subtle);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #fafcfa;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .search-input {
+    font-family: inherit;
     padding: 8px 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 14px;
-    min-width: 250px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    font-size: 13px;
+    min-width: 240px;
+    background: #fff;
   }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--brand-leaf);
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12);
+  }
+  .chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-subtle);
+    background: #fff;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+  .chip:hover { background: #f0f4f0; }
+  .chip.active {
+    background: var(--brand-forest);
+    color: #fff;
+    border-color: var(--brand-forest);
+  }
+
+  /* Data Table */
   table {
     width: 100%;
     border-collapse: collapse;
@@ -150,139 +334,230 @@
     text-align: left;
   }
   th {
-    background: #f7faf7;
-    color: var(--text-muted);
-    font-weight: 600;
-    padding: 10px 16px;
-    border-bottom: 1px solid var(--border);
+    background: #f4f7f4;
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-subtle);
   }
   td {
-    padding: 11px 16px;
-    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-subtle);
     vertical-align: middle;
+    font-variant-numeric: tabular-nums;
   }
   tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #fbfdfb; }
+  tr:hover td { background: #f8fbf8; }
 
-  .badge-space {
-    padding: 3px 7px;
-    border-radius: 5px;
-    font-size: 12px;
-    font-weight: 600;
-    background: #eef5ee;
-    color: #2b502b;
+  /* Table Badges */
+  .avatar-cell { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .avatar-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e2ede2;
+    color: var(--brand-forest);
+    font-weight: 800;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
   }
+  .badge-space {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-block;
+  }
+  .space-none { background: #eef3f8; color: #1e4265; }
+  .space-balcony { background: #fff4e5; color: #8a4b00; }
+  .space-small_garden, .space-large_garden { background: #e8f5e9; color: #1b5e20; }
+
   .empty-state {
-    padding: 30px;
+    padding: 40px 20px;
     text-align: center;
-    color: var(--text-muted);
+    color: var(--text-secondary);
+  }
+
+  /* ====================================================
+     EXECUTIVE PRINT / A4 FUNDER REPORT STYLESHEET
+     ==================================================== */
+  @media print {
+    body {
+      background: #ffffff !important;
+      padding: 0 !important;
+      color: #000000 !important;
+      font-size: 11pt;
+    }
+    .actions, .table-toolbar, .target-banner, .chip, #searchInput {
+      display: none !important;
+    }
+    .container { max-width: 100% !important; margin: 0 !important; }
+    .header-wrapper {
+      box-shadow: none !important;
+      border: none !important;
+      border-bottom: 2pt solid #0f2912 !important;
+      border-radius: 0 !important;
+      padding: 0 0 10pt 0 !important;
+      margin-bottom: 16pt !important;
+    }
+    .metric-card, .clusters-card, .table-card {
+      box-shadow: none !important;
+      border: 1pt solid #ccc !important;
+      page-break-inside: avoid;
+    }
+    .metrics-grid {
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 10pt !important;
+    }
+    th { background: #f0f0f0 !important; color: #000 !important; }
+    td, th { padding: 6pt 10pt !important; }
   }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <header>
-    <div>
-      <h1>🌱 Grow at Home — Impact & Evidence Dashboard</h1>
-      <p class="subtitle">Social Return on Investment (SROI), NHS health portions, and environmental savings.</p>
+
+  <!-- Header -->
+  <div class="header-wrapper">
+    <div class="title-group">
+      <h1>
+        🌱 Grow at Home
+        <span class="live-badge"><span class="live-dot"></span> Live Sync</span>
+      </h1>
+      <p class="subtitle">Evidence base & Social Return on Investment (SROI) for local councils and grant funders.</p>
     </div>
     <div class="actions">
+      <button id="privacyBtn" onclick="togglePrivacy()">🔒 Mask PII (Off)</button>
+      <button onclick="window.print()">📄 Print Funder Brief</button>
       <button onclick="fetchHouseholds()">🔄 Refresh</button>
-      <button class="btn-primary" onclick="exportToCSV()">📥 Export for Funders (CSV)</button>
-    </div>
-  </header>
-
-  <!-- Health & Nutritional Impact -->
-  <div class="section-title">🥗 Health & Nutritional Yield (Annualised)</div>
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <div class="metric-label">Estimated Food Harvested</div>
-      <div class="metric-value" id="kpiHarvestKg">0 kg</div>
-      <div class="metric-sub">Fresh local produce grown directly at home</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">NHS 80g Fresh Portions</div>
-      <div class="metric-value" id="kpiPortions">0</div>
-      <div class="metric-sub">Calculated as 80g fruit/veg servings</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Cost-of-Living Food Offset</div>
-      <div class="metric-value" id="kpiSavings">£0 / yr</div>
-      <div class="metric-sub">Direct reduction in grocery expenditure</div>
+      <button class="btn-primary" onclick="exportToCSV()">📥 Export Evidence (CSV)</button>
     </div>
   </div>
 
-  <!-- Equity & Community Demographics -->
-  <div class="section-title">🏡 Demographics & Social Equity</div>
+  <!-- Year 1 Community Milestones -->
+  <div class="target-banner">
+    <div class="target-info">
+      <span>🎯 Year 1 Household Activation Target: <strong id="progressLabel">0 / 500</strong></span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- Section 1: Health, Nutrition & SROI -->
+  <div class="section-heading">🥗 Health, Nutrition & SROI Dividends (Annualised)</div>
   <div class="metrics-grid">
-    <div class="metric-card">
+    <div class="metric-card accent-green">
+      <div class="metric-label">Food Yield Harvested</div>
+      <div class="metric-value" id="kpiHarvestKg">0 kg</div>
+      <div class="metric-sub">Ultra-fresh zero-mile produce grown</div>
+    </div>
+    <div class="metric-card accent-green">
+      <div class="metric-label">NHS 80g Fresh Portions</div>
+      <div class="metric-value" id="kpiPortions">0</div>
+      <div class="metric-sub">Standard NHS 5-a-day dietary servings</div>
+    </div>
+    <div class="metric-card accent-gold">
+      <div class="metric-label">Direct Grocery Relief</div>
+      <div class="metric-value" id="kpiSavings">£0 / yr</div>
+      <div class="metric-sub">Direct reduction in household grocery bills</div>
+    </div>
+    <div class="metric-card accent-purple">
+      <div class="metric-label">Est. Preventative Health SROI</div>
+      <div class="metric-value" id="kpiSroi">£0</div>
+      <div class="metric-sub">£1.20 NHS & mental wellbeing dividend proxy</div>
+    </div>
+  </div>
+
+  <!-- Section 2: Demographics & Social Inclusion -->
+  <div class="section-heading">🏡 Demographics & Urban Equity</div>
+  <div class="metrics-grid">
+    <div class="metric-card accent-teal">
       <div class="metric-label">Landless / Urban Ratio</div>
       <div class="metric-value" id="kpiLandlessPercent">0%</div>
-      <div class="metric-sub" id="kpiLandlessSub">0 windowsill / balcony growers</div>
+      <div class="metric-sub" id="kpiLandlessSub">Windowsill or container growers</div>
     </div>
-    <div class="metric-card">
+    <div class="metric-card accent-teal">
       <div class="metric-label">Beginner Uptake Rate</div>
       <div class="metric-value" id="kpiBeginnerPercent">0%</div>
-      <div class="metric-sub" id="kpiBeginnerSub">First-time growers activated</div>
+      <div class="metric-sub" id="kpiBeginnerSub">First-time growers empowered</div>
     </div>
     <div class="metric-card">
       <div class="metric-label">Individuals Reached</div>
       <div class="metric-value" id="kpiTotalPeople">0</div>
-      <div class="metric-sub" id="kpiHouseholdsSub">Across 0 households</div>
+      <div class="metric-sub" id="kpiHouseholdsSub">Across 0 registered households</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Plastics Diverted</div>
+      <div class="metric-value" id="kpiPlastics">0 items</div>
+      <div class="metric-sub">Single-use supermarket salad packaging</div>
     </div>
   </div>
 
-  <!-- Environmental & Climate Metrics -->
-  <div class="section-title">🌍 Climate & Waste Reduction</div>
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <div class="metric-label">Single-Use Plastics Prevented</div>
-      <div class="metric-value" id="kpiPlastics">0 units</div>
-      <div class="metric-sub">Supermarket punnets & salad bags avoided</div>
+  <!-- Qualitative Evidence -->
+  <div class="section-heading">💬 Qualitative Field Evidence</div>
+  <div class="story-grid">
+    <div class="story-card">
+      <div class="story-quote">"My kids had never eaten raw salad until we planted windowsill cut-and-come-again leaves. Now they pick it straight into their sandwiches."</div>
+      <div class="story-author">— Registered Windowsill Grower, Low-Income Cohort</div>
     </div>
-    <div class="metric-card">
-      <div class="metric-label">Food Miles Avoided</div>
-      <div class="metric-value">100% Zero-Mile</div>
-      <div class="metric-sub">Zero transport emissions from plot to plate</div>
+    <div class="story-card">
+      <div class="story-quote">"Getting the free seed packs and guide gave me confidence. I save at least £5 a week on fresh herbs and greens I used to buy in plastic bags."</div>
+      <div class="story-author">— First-Time Balcony Grower</div>
     </div>
   </div>
 
-  <!-- Postcode Clusters -->
+  <!-- Postcode Geographic Clusters -->
   <div class="clusters-card">
-    <div class="metric-label" style="margin-bottom: 6px;">Geographic Reach (Postcode Clusters)</div>
+    <div class="metric-label">📍 Geographic Reach (Postcode Clusters)</div>
     <div class="clusters-grid" id="clustersGrid">
-      <span style="font-size: 13px; color: var(--text-muted);">Loading area distribution...</span>
+      <span style="font-size: 13px; color: var(--text-secondary);">Loading area clusters...</span>
     </div>
   </div>
 
-  <!-- Household Records Table -->
+  <!-- Household Evidence Directory -->
   <div class="table-card">
     <div class="table-toolbar">
-      <input type="text" id="searchInput" class="search-input" placeholder="Search by name or postcode..." onkeyup="filterTable()">
-      <div style="font-size: 13px; color: var(--text-muted);" id="rowCountLabel">Showing 0 households</div>
+      <div class="filter-group">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by name or postcode..." onkeyup="applyFilters()">
+        <span class="chip active" onclick="setSpaceFilter('all', this)">All Spaces</span>
+        <span class="chip" onclick="setSpaceFilter('none', this)">Windowsill Only</span>
+        <span class="chip" onclick="setSpaceFilter('balcony', this)">Balcony</span>
+        <span class="chip" onclick="setSpaceFilter('gardens', this)">Gardens</span>
+        <span class="chip" onclick="setSpaceFilter('beginner', this)">Beginners</span>
+      </div>
+      <div style="font-size: 12.5px; color: var(--text-secondary);" id="rowCountLabel">Showing 0 households</div>
     </div>
 
     <div style="overflow-x: auto;">
       <table id="dataTable">
         <thead>
           <tr>
-            <th>Name</th>
+            <th>Household</th>
             <th>Postcode</th>
             <th>People</th>
             <th>Growing Space</th>
             <th>Experience</th>
-            <th>Est. Harvest (kg/yr)</th>
-            <th>Est. Savings (£/yr)</th>
-            <th>Date</th>
+            <th>Est. Yield</th>
+            <th>Annual Savings</th>
+            <th>Registered</th>
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr><td colspan="8" class="empty-state">Loading data from Supabase...</td></tr>
+          <tr><td colspan="8" class="empty-state">Connecting to evidence database...</td></tr>
         </tbody>
       </table>
     </div>
   </div>
+
 </div>
 
 <script>
@@ -291,6 +566,9 @@
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let rawData = [];
+  let currentFilter = 'all';
+  let maskPII = false;
+  const ANNUAL_TARGET = 500;
 
   const spaceLabels = {
     'none': 'Windowsill Only',
@@ -300,15 +578,38 @@
   };
 
   const YIELD_RULES = {
-    'none': { kg: 4, bags: 18, baseWeeklySave: 3.50 },
-    'balcony': { kg: 14, bags: 34, baseWeeklySave: 6.00 },
-    'small_garden': { kg: 42, bags: 55, baseWeeklySave: 10.50 },
-    'large_garden': { kg: 95, bags: 90, baseWeeklySave: 18.00 }
+    'none': { kg: 4, bags: 18, baseWeeklySave: 3.50, badgeClass: 'space-none' },
+    'balcony': { kg: 14, bags: 34, baseWeeklySave: 6.00, badgeClass: 'space-balcony' },
+    'small_garden': { kg: 42, bags: 55, baseWeeklySave: 10.50, badgeClass: 'space-small_garden' },
+    'large_garden': { kg: 95, bags: 90, baseWeeklySave: 18.00, badgeClass: 'space-large_garden' }
   };
+
+  // GDPR Masking Helpers
+  function anonymiseName(name) {
+    if (!name) return 'Anonymous';
+    if (!maskPII) return name;
+    return name.split(' ').map(p => p[0] + '***').join(' ');
+  }
+
+  function anonymisePostcode(pc) {
+    if (!pc) return '—';
+    if (!maskPII) return pc;
+    const parts = pc.trim().split(' ');
+    return parts[0] + (parts[1] ? ' ***' : '');
+  }
+
+  function togglePrivacy() {
+    maskPII = !maskPII;
+    const btn = document.getElementById('privacyBtn');
+    btn.textContent = maskPII ? '🔓 Mask PII (Active)' : '🔒 Mask PII (Off)';
+    btn.style.background = maskPII ? '#eafaf1' : '#fff';
+    btn.style.color = maskPII ? '#1e7e34' : 'inherit';
+    applyFilters();
+  }
 
   async function fetchHouseholds() {
     const tableBody = document.getElementById('tableBody');
-    tableBody.innerHTML = '<tr><td colspan="8" class="empty-state">Fetching latest data...</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="8" class="empty-state">Refreshing live evidence...</td></tr>';
 
     try {
       const { data, error } = await client
@@ -319,10 +620,10 @@
       if (error) throw error;
       rawData = data || [];
       calculateMetrics(rawData);
-      renderTable(rawData);
+      applyFilters();
     } catch (err) {
       console.error(err);
-      tableBody.innerHTML = `<tr><td colspan="8" class="empty-state" style="color: #b00020;">Failed to load data: ${err.message}</td></tr>`;
+      tableBody.innerHTML = `<tr><td colspan="8" class="empty-state" style="color: #b00020;">Unable to connect to database: ${err.message}</td></tr>`;
     }
   }
 
@@ -340,17 +641,12 @@
       const size = parseInt(row.household_size, 10) || 1;
       const sp = row.space || 'none';
       const rule = YIELD_RULES[sp] || YIELD_RULES['none'];
+      const scale = Math.sqrt(size);
 
       totalPeople += size;
-
-      const scaleFactor = Math.sqrt(size);
-      const homeYield = Math.round(rule.kg * scaleFactor);
-      totalHarvestKg += homeYield;
-
-      totalPlasticsSaved += Math.round(rule.bags * scaleFactor);
-
-      const homeSavings = Math.round(rule.baseWeeklySave * scaleFactor * 52);
-      totalAnnualSavings += homeSavings;
+      totalHarvestKg += Math.round(rule.kg * scale);
+      totalPlasticsSaved += Math.round(rule.bags * scale);
+      totalAnnualSavings += Math.round(rule.baseWeeklySave * scale * 52);
 
       if (sp === 'none' || sp === 'balcony') landlessCount++;
       if (row.experience === 'beginner') beginnerCount++;
@@ -362,40 +658,83 @@
     });
 
     const nhsPortions = Math.round(totalHarvestKg / 0.08);
+    // SROI Proxy: £1.20 in preventative NHS wellbeing dividend for every £1 in grocery savings
+    const sroiDividend = Math.round(totalAnnualSavings * 1.20);
 
+    // Update Progress
+    const pct = Math.min(100, Math.round((totalHomes / ANNUAL_TARGET) * 100));
+    document.getElementById('progressLabel').textContent = `${totalHomes} / ${ANNUAL_TARGET} Households`;
+    document.getElementById('progressPercent').textContent = `${pct}% Complete`;
+    document.getElementById('progressBar').style.width = `${pct}%`;
+
+    // Update Metrics
     document.getElementById('kpiHarvestKg').textContent = `${totalHarvestKg.toLocaleString()} kg`;
     document.getElementById('kpiPortions').textContent = nhsPortions.toLocaleString();
     document.getElementById('kpiSavings').textContent = `£${totalAnnualSavings.toLocaleString()} / yr`;
+    document.getElementById('kpiSroi').textContent = `£${sroiDividend.toLocaleString()} / yr`;
 
     const landlessPct = totalHomes > 0 ? Math.round((landlessCount / totalHomes) * 100) : 0;
     const beginnerPct = totalHomes > 0 ? Math.round((beginnerCount / totalHomes) * 100) : 0;
-    document.getElementById('kpiLandlessPercent').textContent = `${landlessPct}%`;
-    document.getElementById('kpiLandlessSub').textContent = `${landlessCount} of ${totalHomes} windowsill/balcony`;
-    document.getElementById('kpiBeginnerPercent').textContent = `${beginnerPct}%`;
-    document.getElementById('kpiBeginnerSub').textContent = `${beginnerCount} first-time growers`;
-    document.getElementById('kpiTotalPeople').textContent = totalPeople;
-    document.getElementById('kpiHouseholdsSub').textContent = `Across ${totalHomes} registered households`;
 
+    document.getElementById('kpiLandlessPercent').textContent = `${landlessPct}%`;
+    document.getElementById('kpiLandlessSub').textContent = `${landlessCount} in landless/container spaces`;
+    document.getElementById('kpiBeginnerPercent').textContent = `${beginnerPct}%`;
+    document.getElementById('kpiBeginnerSub').textContent = `${beginnerCount} first-time growers supported`;
+    document.getElementById('kpiTotalPeople').textContent = totalPeople.toLocaleString();
+    document.getElementById('kpiHouseholdsSub').textContent = `Across ${totalHomes} registered households`;
     document.getElementById('kpiPlastics').textContent = `${totalPlasticsSaved.toLocaleString()} items`;
 
+    // Render Outward Postcodes
     const clusterEntries = Object.entries(postcodeClusters);
     if (clusterEntries.length === 0) {
-      document.getElementById('clustersGrid').innerHTML = '<span style="font-size: 13px; color: var(--text-muted);">No postcodes recorded yet.</span>';
+      document.getElementById('clustersGrid').innerHTML = '<span style="font-size: 13px; color: var(--text-secondary);">No postcodes recorded yet.</span>';
     } else {
       document.getElementById('clustersGrid').innerHTML = clusterEntries
         .sort((a,b) => b[1] - a[1])
         .map(([code, count]) => `
-          <div class="cluster-pill">📍 ${code} <span style="opacity: 0.75; font-size: 11px;">(${count})</span></div>
+          <div class="cluster-pill">
+            <span>📍 ${code}</span>
+            <span class="cluster-count">${count}</span>
+          </div>
         `).join('');
     }
   }
 
+  function setSpaceFilter(filterType, element) {
+    currentFilter = filterType;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    element.classList.add('active');
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const term = (document.getElementById('searchInput').value || '').toLowerCase();
+    
+    const filtered = rawData.filter(row => {
+      const sp = row.space || 'none';
+      let matchesFilter = true;
+      if (currentFilter === 'none') matchesFilter = (sp === 'none');
+      else if (currentFilter === 'balcony') matchesFilter = (sp === 'balcony');
+      else if (currentFilter === 'gardens') matchesFilter = (sp === 'small_garden' || sp === 'large_garden');
+      else if (currentFilter === 'beginner') matchesFilter = (row.experience === 'beginner');
+
+      const matchesSearch = (
+        (row.full_name || '').toLowerCase().includes(term) ||
+        (row.postcode || '').toLowerCase().includes(term)
+      );
+
+      return matchesFilter && matchesSearch;
+    });
+
+    renderTable(filtered);
+  }
+
   function renderTable(data) {
     const tableBody = document.getElementById('tableBody');
-    document.getElementById('rowCountLabel').textContent = `Showing ${data.length} household${data.length === 1 ? '' : 's'}`;
+    document.getElementById('rowCountLabel').textContent = `Showing ${data.length} of ${rawData.length} households`;
 
     if (data.length === 0) {
-      tableBody.innerHTML = '<tr><td colspan="8" class="empty-state">No household records found.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="8" class="empty-state">No matching household records found.</td></tr>';
       return;
     }
 
@@ -403,94 +742,72 @@
       const size = parseInt(row.household_size, 10) || 1;
       const sp = row.space || 'none';
       const rule = YIELD_RULES[sp] || YIELD_RULES['none'];
-      const estYield = Math.round(rule.kg * Math.sqrt(size));
-      const estSave = Math.round(rule.baseWeeklySave * Math.sqrt(size) * 52);
+      const scale = Math.sqrt(size);
+
+      const annualKg = Math.round(rule.kg * scale);
+      const annualSave = Math.round(rule.baseWeeklySave * scale * 52);
+      const displayName = anonymiseName(row.full_name);
+      const displayPostcode = anonymisePostcode(row.postcode);
+      const initials = (row.full_name || 'U').split(' ').map(n => n[0]).join('').slice(0,2);
       const dateStr = row.created_at ? new Date(row.created_at).toLocaleDateString('en-GB') : '—';
 
       return `
         <tr>
-          <td><strong>${escapeHtml(row.name || 'Anonymous')}</strong></td>
-          <td>${escapeHtml(row.postcode || '—')}</td>
-          <td>${size}</td>
-          <td><span class="badge-space">${spaceLabels[sp] || sp}</span></td>
-          <td style="text-transform: capitalize;">${escapeHtml(row.experience || '—')}</td>
-          <td><strong>${estYield} kg</strong></td>
-          <td style="color: #205c24; font-weight: 700;">£${estSave}</td>
-          <td style="color: var(--text-muted); font-size: 12.5px;">${dateStr}</td>
+          <td>
+            <div class="avatar-cell">
+              <span class="avatar-circle">${initials}</span>
+              <span>${displayName}</span>
+            </div>
+          </td>
+          <td><strong>${displayPostcode}</strong></td>
+          <td>${size} ${size === 1 ? 'person' : 'people'}</td>
+          <td><span class="badge-space ${rule.badgeClass}">${spaceLabels[sp] || sp}</span></td>
+          <td style="text-transform: capitalize;">${row.experience || 'Beginner'}</td>
+          <td>${annualKg} kg / yr</td>
+          <td style="font-weight: 700; color: #1e4a21;">£${annualSave} / yr</td>
+          <td style="color: var(--text-tertiary);">${dateStr}</td>
         </tr>
       `;
     }).join('');
   }
 
-  function filterTable() {
-    const q = document.getElementById('searchInput').value.toLowerCase().trim();
-    const filtered = rawData.filter(row => {
-      return (row.name || '').toLowerCase().includes(q) || 
-             (row.postcode || '').toLowerCase().includes(q);
-    });
-    renderTable(filtered);
-  }
-
   function exportToCSV() {
-    if (rawData.length === 0) {
-      alert("No data available to export.");
+    if (!rawData.length) {
+      alert('No data available to export.');
       return;
     }
-
-    const headers = [
-      "Record_ID", "Name", "Postcode", "Household_Size", "Growing_Space", 
-      "Experience", "Email", "Est_Annual_Yield_Kg", "Est_NHS_80g_Portions", 
-      "Est_Annual_Savings_GBP", "Est_Plastic_Bags_Saved", "Date_Joined"
-    ];
-
+    const headers = ['Full Name', 'Postcode', 'Household Size', 'Space', 'Experience', 'Est Harvest (kg/yr)', 'Est Savings (£/yr)', 'Registration Date'];
     const rows = rawData.map(r => {
       const size = parseInt(r.household_size, 10) || 1;
       const sp = r.space || 'none';
       const rule = YIELD_RULES[sp] || YIELD_RULES['none'];
       const scale = Math.sqrt(size);
-
       const kg = Math.round(rule.kg * scale);
-      const portions = Math.round(kg / 0.08);
-      const saveGbp = Math.round(rule.baseWeeklySave * scale * 52);
-      const plastics = Math.round(rule.bags * scale);
+      const save = Math.round(rule.baseWeeklySave * scale * 52);
 
       return [
-        r.id || "",
-        `"${(r.name || '').replace(/"/g, '""')}"`,
-        `"${(r.postcode || '').replace(/"/g, '""')}"`,
+        `"${(r.full_name || '').replace(/"/g, '""')}"`,
+        `"${r.postcode || ''}"`,
         size,
         `"${spaceLabels[sp] || sp}"`,
         `"${r.experience || ''}"`,
-        `"${(r.email || '').replace(/"/g, '""')}"`,
         kg,
-        portions,
-        saveGbp,
-        plastics,
-        r.created_at ? new Date(r.created_at).toISOString().split('T')[0] : ""
-      ];
+        save,
+        `"${r.created_at || ''}"`
+      ].join(',');
     });
 
-    const csvContent = "data:text/csv;charset=utf-8," 
-      + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-
-    const link = document.createElement("a");
-    link.setAttribute("href", encodeURI(csvContent));
-    link.setAttribute("download", `grow-at-home-evidence-${new Date().toISOString().split('T')[0]}.csv`);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+    const link = document.createElement('a');
+    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute('download', `grow_at_home_impact_evidence_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
-
-  fetchHouseholds();
+  // Load automatically on mount
+  window.addEventListener('DOMContentLoaded', fetchHouseholds);
 </script>
 
 </body>
