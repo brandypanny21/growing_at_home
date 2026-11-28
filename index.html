@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grow at Home - Food Security & Nutrition Guide</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --primary: #236a28;
+    --primary-hover: #1a511e;
+    --accent-bg: #eaf3ea;
+    --text-main: #1d271d;
+    --text-muted: #526352;
+    --card-bg: #ffffff;
+    --bg-page: #f4f7f3;
+    --border: #d4ded3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+  .app-container {
+    max-width: 700px;
+    margin: 10px auto 40px auto;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 28px; color: var(--primary); margin: 0 0 6px 0; }
+  p.subtitle { color: var(--text-muted); font-size: 15px; margin: 0; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 22px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    margin-bottom: 20px;
+  }
+
+  /* Live Seasonality Widget */
+  .seasonal-box {
+    background: #edf6ec;
+    border: 1px solid #c8e2c7;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .seasonal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .seasonal-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--primary);
+  }
+  .month-pill {
+    background: var(--primary);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+  }
+  .seasonal-items {
+    font-size: 14px;
+    color: #2a402a;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Form Controls */
+  label {
+    display: block;
+    margin-top: 14px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  input, select {
+    width: 100%;
+    padding: 11px;
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fff;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(35, 106, 40, 0.15);
+  }
+  button.btn-submit {
+    margin-top: 22px;
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button.btn-submit:hover { background: var(--primary-hover); }
+
+  /* Savings Banner */
+  .savings-banner {
+    background: #eef7ee;
+    border: 1px solid #cce5cc;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .savings-val { font-size: 26px; font-weight: 800; color: var(--primary); }
+
+  /* Crop Cards */
+  .crop-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .crop-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: #fff;
+  }
+  .crop-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .crop-title { font-size: 18px; font-weight: 700; color: var(--primary); }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: #f0f4ef;
+    color: #2b3e2b;
+  }
+  .badge-fast { background: #fff3e0; color: #b26a00; }
+  .badge-staple { background: #e3f2fd; color: #1565c0; }
+  .crop-meta-row { font-size: 13px; margin-top: 4px; color: var(--text-muted); }
+  .crop-tip {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #fafbfa;
+    border-left: 3px solid var(--primary);
+    font-size: 13px;
+    color: #2c3e2c;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* DIY Tips Accordion / Box */
+  .diy-box {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border);
+  }
+  .diy-box h4 { margin: 0 0 10px 0; font-size: 15px; color: var(--primary); }
+  .diy-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); }
+  .diy-list li { margin-bottom: 6px; }
+
+  .print-btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: #f0f4ef; }
+
+  @media print {
+    body { background: #fff; }
+    #signupFormCard, .seasonal-box, .print-btn, header p { display: none; }
+    .card { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <h1>🌱 Grow at Home</h1>
+    <p class="subtitle">Turn windowsills, balconies, and gardens into fresh food and grocery savings.</p>
+  </header>
+
+  <!-- Live Dynamic Calendar Widget -->
+  <div class="seasonal-box">
+    <div class="seasonal-header">
+      <div class="seasonal-title">🗓️ What to Plant Right Now in the UK:</div>
+      <div class="month-pill" id="currentMonthPill">Loading month...</div>
+    </div>
+    <div class="seasonal-items" id="seasonalAdvice">Loading seasonal advice...</div>
+  </div>
+
+  <!-- Sign Up Form Card -->
+  <div class="card" id="signupFormCard">
+    <h2 style="font-size: 18px; margin-top: 0;">Create Your Household Plan</h2>
+    <form id="signupForm">
+      <label for="name">Your name</label>
+      <input type="text" id="name" required placeholder="e.g. Jane Doe">
+
+      <label for="postcode">Postcode / Area</label>
+      <input type="text" id="postcode" required placeholder="e.g. NP20 or CF10">
+
+      <label for="householdSize">People in your household</label>
+      <input type="number" id="householdSize" min="1" max="15" value="2" required>
+
+      <label for="space">Available growing space</label>
+      <select id="space" required>
+        <option value="">-- Choose your setup --</option>
+        <option value="none">Windowsill only (Indoor)</option>
+        <option value="balcony">Balcony / Pots / Patio</option>
+        <option value="small_garden">Small garden (raised bed or small lawn)</option>
+        <option value="large_garden">Large garden / Allotment plot</option>
+      </select>
+
+      <label for="experience">Growing experience</label>
+      <select id="experience" required>
+        <option value="">-- Choose your experience --</option>
+        <option value="beginner">Beginner (Never grown before)</option>
+        <option value="some">Some experience (Kept a few plants alive)</option>
+        <option value="experienced">Experienced (Regular gardener)</option>
+      </select>
+
+      <label for="email">Email address (optional, for seasonal planting updates)</label>
+      <input type="email" id="email" placeholder="jane@example.com">
+
+      <button type="submit" id="submitBtn" class="btn-submit">Sign up & Generate My Custom Plan</button>
+    </form>
+  </div>
+
+  <!-- Results View (Revealed on Submission) -->
+  <div class="card" id="resultsSection" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
+      <h2 style="margin: 0; color: var(--primary);" id="planTitle">Your Custom Nutrition Plan</h2>
+      <button class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;" id="planSubtitle"></p>
+
+    <!-- Grocery Savings Metric -->
+    <div class="savings-banner">
+      <div>
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Estimated Household Savings</div>
+        <div style="font-size: 13px; color: #2e4b2e;">Supermarket salad & produce offset</div>
+      </div>
+      <div class="savings-val" id="savingsEstimate">£0 / mo</div>
+    </div>
+
+    <h3 style="font-size: 16px; margin: 16px 0 8px 0;">Recommended High-Impact Crops</h3>
+    <div class="crop-grid" id="cropGrid"></div>
+
+    <!-- Zero-Cost Equipment Hack -->
+    <div class="diy-box">
+      <h4>💡 Zero-Cost Upcycled Container Hacks:</h4>
+      <ul class="diy-list">
+        <li><strong>Takeaway Tubs / Egg Cartons:</strong> Poke 4 small drainage holes in the bottom. Ideal for fast windowsill pea shoots and microgreens.</li>
+        <li><strong>4-Pint Milk Containers:</strong> Cut the top half off and punch drainage holes in the base for a deep planter suitable for salad leaves or radishes.</li>
+        <li><strong>Old Compost or Heavy Shopping Bags:</strong> Roll the top edges down, fill with soil, and plant seed potatoes or bush tomatoes with zero pots needed.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Supabase Configuration
+  const SUPABASE_URL = 'https://nddqmziihdriqteggrdo.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_DPdhcf8Ik6Hv-kpuawEUng_NsNERV42';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // UK Seasonal Planting Calendar Dataset
+  const UK_MONTHLY_GUIDE = [
+    { month: "January", indoor: "Pea shoots, microgreens, mustard & cress on bright sills.", outdoor: "Bare-root fruit canes, prune dormant fruit trees." },
+    { month: "February", indoor: "Early chillies, peppers, tumbling tomatoes on warm sills.", outdoor: "Garlic cloves in pots, broad beans under fleece." },
+    { month: "March", indoor: "Tomatoes, basil, cucumber, cut-and-come-again lettuce.", outdoor: "Radishes, early carrots, spinach, beetroot." },
+    { month: "April", indoor: "Courgettes, squash, French beans.", outdoor: "Second-early potatoes, onions, salad mixes, swiss chard." },
+    { month: "May", indoor: "Harden off seedlings outdoors on sunny days.", outdoor: "Direct sow runner beans, sweetcorn, and plant out tomatoes after last frost." },
+    { month: "June", indoor: "Windowsill herbs (coriander, parsley, mint).", outdoor: "Fast radishes, repeat salad sowings, bush beans, courgettes." },
+    { month: "July", indoor: "Microgreens for rapid continuous harvest.", outdoor: "Spring cabbage, winter leeks, second crops of beetroot and carrots." },
+    { month: "August", indoor: "Sprouting seeds and winter windowsill herbs.", outdoor: "Winter salads (mizuna, pak choi, rocket, lamb's lettuce)." },
+    { month: "September", indoor: "Pea shoots and microgreens for fresh autumn greens.", outdoor: "Overwintering spinach, spring onions, winter salad leaves." },
+    { month: "October", indoor: "Windowsill pea shoots (grow in 10-14 days).", outdoor: "Plant garlic cloves in containers or beds, sow Aquadulce broad beans." },
+    { month: "November", indoor: "Continuous windowsill microgreens & sprouted seeds.", outdoor: "Plant bare-root fruit bushes and autumn garlic." },
+    { month: "December", indoor: "Microgreens & fenugreek/alfalfa jars on kitchen sills.", outdoor: "Rest beds with cardboard and compost mulch." }
+  ];
+
+  // Display current month's guidance automatically
+  const currentMonthIndex = new Date().getMonth();
+  const currentGuide = UK_MONTHLY_GUIDE[currentMonthIndex];
+  document.getElementById('currentMonthPill').textContent = currentGuide.month;
+  document.getElementById('seasonalAdvice').innerHTML = `
+    <div>🌱 <strong>Indoors / Windowsills:</strong> ${currentGuide.indoor}</div>
+    <div>🌤️ <strong>Outdoors / Balconies:</strong> ${currentGuide.outdoor}</div>
+  `;
+
+  // Crop & Nutrition Knowledge Base
+  const CROPS = [
+    {
+      name: "Pea Shoots & Microgreens",
+      spaces: ["none", "balcony", "small_garden", "large_garden"],
+      turnaround: "10 - 14 days",
+      speedType: "badge-fast",
+      nutrition: "Vitamins A, C, K & plant protein",
+      weeklyValuePerPerson: 1.50,
+      stapleType: "Fastest Win",
+      tip: "Grow in shallow takeaway tubs or compost trays on any bright windowsill. Snip just above the bottom pair of leaves for a second flush."
+    },
+    {
+      name: "Cut-and-Come-Again Salad Leaves",
+      spaces: ["none", "balcony", "small_garden", "large_garden"],
+      turnaround: "3 - 4 weeks",
+      speedType: "badge-fast",
+      nutrition: "Folate, Dietary Iron, & Antioxidants",
+      weeklyValuePerPerson: 2.00,
+      stapleType: "High Value",
+      tip: "Harvest outer leaves continuously rather than pulling the plant up. Replaces expensive bagged supermarket salad."
+    },
+    {
+      name: "Radishes & Spring Onions",
+      spaces: ["none", "balcony", "small_garden", "large_garden"],
+      turnaround: "4 weeks (Radishes) / 8 weeks (Onions)",
+      speedType: "badge-fast",
+      nutrition: "Vitamin C, Potassium & digestive fibre",
+      weeklyValuePerPerson: 1.00,
+      stapleType: "Reliable",
+      tip: "Never throw away shop-bought spring onion roots: place the white base in compost or water and they will quickly sprout new stems."
+    },
+    {
+      name: "Bush / Tumbling Cherry Tomatoes",
+      spaces: ["balcony", "small_garden", "large_garden"],
+      turnaround: "10 - 12 weeks",
+      speedType: "badge-staple",
+      nutrition: "Lycopene (cardiovascular health) & Vitamin C",
+      weeklyValuePerPerson: 2.50,
+      stapleType: "High Yield",
+      tip: "Choose bush or trailing varieties like 'Tumbling Tom' that need no complex pinching-out or tall stakes."
+    },
+    {
+      name: "Sack / Bucket Potatoes",
+      spaces: ["balcony", "small_garden", "large_garden"],
+      turnaround: "10 - 14 weeks",
+      speedType: "badge-staple",
+      nutrition: "Complex carbohydrates, Potassium & Vitamin B6",
+      weeklyValuePerPerson: 2.20,
+      stapleType: "Calorie Staple",
+      tip: "Grow inside an old compost sack with drainage slits. Roll down the sides and add compost as the stems grow up for maximum yield."
+    },
+    {
+      name: "Climbing Runner & Dwarf French Beans",
+      spaces: ["balcony", "small_garden", "large_garden"],
+      turnaround: "8 - 10 weeks",
+      speedType: "badge-staple",
+      nutrition: "Plant protein, dietary fibre & iron",
+      weeklyValuePerPerson: 2.00,
+      stapleType: "Protein Staple",
+      tip: "Grow upward on canes or strings against a wall or fence—giving high yields with almost zero ground footprint."
+    },
+    {
+      name: "Perpetual Spinach & Chard",
+      spaces: ["balcony", "small_garden", "large_garden"],
+      turnaround: "6 - 8 weeks",
+      speedType: "badge-staple",
+      nutrition: "Calcium, Iron & cold-hardy leafy greens",
+      weeklyValuePerPerson: 1.80,
+      stapleType: "Year-Round",
+      tip: "Extremely resilient to UK weather. Keeps producing nutritious greens through the cold months when other crops stop."
+    }
+  ];
+
+  // Submission & Processing
+  const form = document.getElementById('signupForm');
+  const btn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = 'Saving details...';
+
+    const householdSize = parseInt(document.getElementById('householdSize').value, 10) || 1;
+    const space = document.getElementById('space').value;
+    const experience = document.getElementById('experience').value;
+    const name = document.getElementById('name').value.trim();
+    const postcode = document.getElementById('postcode').value.trim();
+    const email = document.getElementById('email').value.trim() || null;
+
+    // Save record to Supabase
+    try {
+      const { error } = await client
+        .from('households')
+        .insert([{
+          name,
+          postcode,
+          household_size: householdSize,
+          space,
+          experience,
+          email
+        }]);
+      if (error) console.error("Supabase note:", error);
+    } catch (err) {
+      console.warn("Saved locally (Supabase offline):", err);
+    }
+
+    // Match crops for their specific growing space
+    const matchedCrops = CROPS.filter(crop => crop.spaces.includes(space));
+
+    // Calculate household food savings (£)
+    const baseWeekly = matchedCrops.slice(0, 3).reduce((sum, c) => sum + c.weeklyValuePerPerson, 0);
+    const householdWeekly = Math.min(baseWeekly * Math.sqrt(householdSize), 35);
+    const monthlySavings = Math.round(householdWeekly * 4.3);
+
+    // Render results
+    document.getElementById('planTitle').textContent = `Growing Plan for ${name}`;
+    document.getElementById('planSubtitle').textContent = `Tailored for a household of ${householdSize} with ${space.replace('_', ' ')} growing space.`;
+    document.getElementById('savingsEstimate').textContent = `£${monthlySavings} / mo`;
+
+    document.getElementById('cropGrid').innerHTML = matchedCrops.map(crop => `
+      <div class="crop-card">
+        <div class="crop-head">
+          <span class="crop-title">${crop.name}</span>
+          <div class="badges">
+            <span class="badge ${crop.speedType}">⏱️ ${crop.turnaround}</span>
+            <span class="badge">${crop.stapleType}</span>
+          </div>
+        </div>
+        <div class="crop-meta-row">
+          🥗 <strong>Nutrition:</strong> ${crop.nutrition}
+        </div>
+        <div class="crop-tip">
+          <strong>💡 Grower's Tip:</strong> ${crop.tip}
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('signupFormCard').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+</body>
+</html>
